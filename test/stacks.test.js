@@ -218,6 +218,14 @@ describe('collectStacks: app.stacks', () => {
         expect(stacks.constructor.content).toBe('<p>b</p>')
         expect(warnings).toEqual([])
     })
+
+    // 2.4.1 set the object's prototype instead, so the stack was in no key.
+    it('takes __proto__ as a key like any other', () => {
+        const { stacks } = collect([stackPage({ slug: '__proto__' }, '<p>p</p>'), stackPage({ title: 'A' })])
+
+        expect(Object.keys(stacks)).toEqual(['__proto__', 'a'])
+        expect(Object.getPrototypeOf(stacks)).toBe(Object.prototype)
+    })
 })
 
 describe('collectStacks: stack groups', () => {
