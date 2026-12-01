@@ -1,5 +1,5 @@
-import path from 'path'
-import fs from 'fs'
+import path from 'node:path'
+import fs from 'node:fs'
 import pug from 'pug'
 import beautify from 'js-beautify'
 
@@ -62,7 +62,7 @@ function getStackSlug(meta) {
     const kind = title instanceof Date ? 'a date' : `an ${typeof title}`
 
     console.warn(
-        `[Stacks Plugin] Ignoring a stack whose title is ${kind} — set an explicit string \`slug\`, or quote the title, to include it.`
+        `[Stacks Plugin] Ignoring a stack whose title is ${kind} — set an explicit string \`slug\`, or quote the title, to include it.`,
     )
 
     return undefined
@@ -91,7 +91,7 @@ function renderStack({ content, meta }) {
         return beautify.html(template({ stack: { meta, content } }), HTML_FORMAT)
     } catch (error) {
         console.warn(
-            `[Stacks Plugin] Failed to render stack layout ${layoutPath}: ${error.message}`
+            `[Stacks Plugin] Failed to render stack layout ${layoutPath}: ${error.message}`,
         )
 
         return content
@@ -116,7 +116,7 @@ function getStackGroup(meta) {
     }
 
     console.warn(
-        `[Stacks Plugin] Ignoring a non-string \`stack_group\` on stack "${meta.slug || meta.title || meta.href}" — use a plain string.`
+        `[Stacks Plugin] Ignoring a non-string \`stack_group\` on stack "${meta.slug || meta.title || meta.href}" — use a plain string.`,
     )
 
     return undefined
@@ -138,7 +138,7 @@ function getStackOrder(meta) {
     }
 
     console.warn(
-        `[Stacks Plugin] Ignoring a non-numeric \`stack_order\` on stack "${meta.slug || meta.title || meta.href}".`
+        `[Stacks Plugin] Ignoring a non-numeric \`stack_order\` on stack "${meta.slug || meta.title || meta.href}".`,
     )
 
     return undefined
@@ -191,7 +191,7 @@ function loadStacks(pagesData, defaultLang) {
                 // rendering the wrong content) points nowhere near the cause.
                 if (Object.prototype.hasOwnProperty.call(stacks, slug)) {
                     console.warn(
-                        `[Stacks Plugin] Duplicate stack slug "${slug}" — the later page overwrites the earlier one. Set an explicit \`slug\` to keep both.`
+                        `[Stacks Plugin] Duplicate stack slug "${slug}" — the later page overwrites the earlier one. Set an explicit \`slug\` to keep both.`,
                     )
                 }
 
@@ -228,7 +228,7 @@ function loadStacks(pagesData, defaultLang) {
  * @param {object[]} param.pagesData - Array of page data objects
  * @returns {object} Modified app data with stacks and stack groups
  */
-export function getAppData({ app, pagesData } = {}) {
+export function getAppData({ app = {}, pagesData = [] } = {}) {
     // Same guard as page-pagination:54 and page-navigation:41. Without it a
     // missing pagesData surfaced as `Cannot read properties of undefined`.
     const { stacks, stackGroups, stackGroupsByLang } = Array.isArray(pagesData)

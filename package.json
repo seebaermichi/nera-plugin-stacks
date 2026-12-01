@@ -3,18 +3,19 @@
     "version": "2.4.1",
     "description": "A plugin for Nera static site generator to create reusable content stacks with template-based rendering. Perfect for content components, widgets, and modular design systems.",
     "main": "index.js",
-    "scripts": {
-        "publish-template": "node ./bin/publish-template.js",
-        "lint": "eslint .",
-        "test": "vitest",
-        "prepare": "husky"
-    },
     "type": "module",
     "exports": {
         ".": "./index.js"
     },
     "bin": {
         "nera-stacks": "bin/publish-template.js"
+    },
+    "scripts": {
+        "publish-template": "node ./bin/publish-template.js",
+        "lint": "nera-stan",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "prepare": "husky"
     },
     "files": [
         "bin",
@@ -25,7 +26,6 @@
     "keywords": [
         "nera",
         "nera-plugin",
-        "plugin",
         "stacks",
         "static-site",
         "static-site-generator",
@@ -50,19 +50,31 @@
     "publishConfig": {
         "access": "public"
     },
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.12.0"
+    },
     "dependencies": {
-        "@nera-static/plugin-utils": "^1.2.0",
+        "@nera-static/plugin-utils": "^1.10.0",
         "js-beautify": "^2.0.3",
         "pug": "^3.0.2"
     },
-    "engines": {
-        "node": ">=20.0.0"
-    },
     "devDependencies": {
+        "@nera-static/core": "^4.20.0",
+        "@nera-static/stan": "^1.2.0",
+        "@nera-static/test-utils": "^1.1.0",
         "cheerio": "^1.1.0",
-        "eslint": "^10.7.0",
         "husky": "^9.1.7",
         "vitest": "^5.0.0"
     },
-    "sideEffects": false
+    "nera-stan": {
+        "skip": {
+            "nera/shared-logger": "temporary while the stage-3 migration runs: step 2 moves the logic into src/ behind a hooks-only index.js on the shared logger, puts the tests on @nera-static/test-utils and removes this entry",
+            "nera/test-no-chdir": "temporary while the stage-3 migration runs: step 2 moves the logic into src/ behind a hooks-only index.js on the shared logger, puts the tests on @nera-static/test-utils and removes this entry",
+            "structure/plugin-tree": "temporary while the stage-3 migration runs: step 2 moves the logic into src/ behind a hooks-only index.js on the shared logger, puts the tests on @nera-static/test-utils and removes this entry",
+            "@stylistic/max-len": "temporary while the stage-3 migration runs: step 2 moves the logic into src/ behind a hooks-only index.js on the shared logger, puts the tests on @nera-static/test-utils and removes this entry",
+            "structure/changelog-format": "temporary while the stage-3 migration runs: step 3 rewrites the README to the outline and the CHANGELOG groups and removes this entry",
+            "structure/readme-outline": "temporary while the stage-3 migration runs: step 3 rewrites the README to the outline and the CHANGELOG groups and removes this entry"
+        }
+    }
 }

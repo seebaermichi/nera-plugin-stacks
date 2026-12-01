@@ -1,13 +1,13 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
-import { execFileSync } from 'child_process'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 
 const REPO_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
-    '..'
+    '..',
 )
 const SCRIPT_PATH = path.join(REPO_ROOT, 'bin/publish-template.js')
 const TEMPLATE_SRC = path.join(REPO_ROOT, 'views/stack-template.pug')
@@ -31,7 +31,7 @@ beforeEach(() => {
     // `expectedPackageName: 'dummy'` test-only override.
     fs.writeFileSync(
         path.join(testRoot, 'package.json'),
-        JSON.stringify({ name: 'my-site' })
+        JSON.stringify({ name: 'my-site' }),
     )
     fs.mkdirSync(path.join(testRoot, 'config'), { recursive: true })
     fs.writeFileSync(path.join(testRoot, 'config/app.yaml'), 'lang: en\n')
@@ -39,7 +39,7 @@ beforeEach(() => {
 
     templateDest = path.join(
         testRoot,
-        'views/vendor/plugin-stacks/stack-template.pug'
+        'views/vendor/plugin-stacks/stack-template.pug',
     )
 })
 
@@ -53,7 +53,7 @@ describe('publish-template command', () => {
 
         expect(fs.existsSync(templateDest)).toBe(true)
         expect(fs.readFileSync(templateDest, 'utf-8')).toBe(
-            fs.readFileSync(TEMPLATE_SRC, 'utf-8')
+            fs.readFileSync(TEMPLATE_SRC, 'utf-8'),
         )
     })
 
@@ -72,7 +72,7 @@ describe('publish-template command', () => {
         run('--force')
 
         expect(fs.readFileSync(templateDest, 'utf-8')).toBe(
-            fs.readFileSync(TEMPLATE_SRC, 'utf-8')
+            fs.readFileSync(TEMPLATE_SRC, 'utf-8'),
         )
     })
 

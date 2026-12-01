@@ -1,7 +1,7 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 import { getAppData } from '../index.js'
 
@@ -18,11 +18,11 @@ beforeAll(() => {
     fs.mkdirSync(path.join(tmpDir, 'views'), { recursive: true })
     fs.copyFileSync(
         path.join(REPO_ROOT, 'views/stack-template.pug'),
-        path.join(tmpDir, 'views/stack-template.pug')
+        path.join(tmpDir, 'views/stack-template.pug'),
     )
     fs.writeFileSync(
         path.join(tmpDir, 'views/broken.pug'),
-        'div\n  p= stack.meta.title\n        badly indented\n  - throw new Error("boom")\n'
+        'div\n  p= stack.meta.title\n        badly indented\n  - throw new Error("boom")\n',
     )
     process.chdir(tmpDir)
 })
@@ -44,7 +44,7 @@ describe('Stacks plugin', () => {
             pagesData: [
                 stackPage(
                     { title: 'Basic Stack', slug: 'basic_stack' },
-                    '<h3>Reusable content</h3><p>Details...</p>'
+                    '<h3>Reusable content</h3><p>Details...</p>',
                 ),
             ],
         })
@@ -64,7 +64,7 @@ describe('Stacks plugin', () => {
                         slug: 'template_stack',
                         stack_layout: 'views/stack-template.pug',
                     },
-                    '<h3>Stack with template</h3>'
+                    '<h3>Stack with template</h3>',
                 ),
             ],
         })
@@ -73,10 +73,10 @@ describe('Stacks plugin', () => {
 
         expect(stackHtml).toContain('<section')
         expect(stackHtml).toContain(
-            '<h2 class="stack__title">With Template</h2>'
+            '<h2 class="stack__title">With Template</h2>',
         )
         expect(stackHtml).toContain(
-            '<p class="stack__description">Stack description</p>'
+            '<p class="stack__description">Stack description</p>',
         )
         expect(stackHtml).toContain('<h3>Stack with template</h3>')
     })
@@ -106,7 +106,7 @@ describe('Stacks plugin', () => {
                         slug: 'pinned',
                         stack_layout: 'views/stack-template.pug',
                     },
-                    content
+                    content,
                 ),
             ],
         })
@@ -136,7 +136,7 @@ describe('Stacks plugin', () => {
                 '    </blockquote>',
                 '  </article>',
                 '</section>',
-            ].join('\n')
+            ].join('\n'),
         )
     })
 
@@ -255,7 +255,7 @@ describe('non-string titles', () => {
 
         expect(result.stacks).toEqual({})
         expect(warn).toHaveBeenCalledWith(
-            expect.stringContaining('title is a date')
+            expect.stringContaining('title is a date'),
         )
 
         warn.mockRestore()
@@ -271,7 +271,7 @@ describe('non-string titles', () => {
 
         expect(result.stacks).toEqual({})
         expect(warn).toHaveBeenCalledWith(
-            expect.stringContaining('title is an object')
+            expect.stringContaining('title is an object'),
         )
 
         warn.mockRestore()
@@ -302,7 +302,7 @@ describe('non-string titles', () => {
                     stackPage({ title: ['a'] }),
                     stackPage({ title: null }),
                 ],
-            })
+            }),
         ).not.toThrow()
 
         warn.mockRestore()
@@ -324,7 +324,7 @@ describe('duplicate slugs', () => {
         expect(Object.keys(result.stacks)).toEqual(['dup'])
         expect(result.stacks.dup.content).toBe('<p>SECOND</p>')
         expect(warn).toHaveBeenCalledWith(
-            expect.stringContaining('Duplicate stack slug "dup"')
+            expect.stringContaining('Duplicate stack slug "dup"'),
         )
 
         warn.mockRestore()
@@ -371,7 +371,7 @@ describe('malformed input', () => {
 
     it('tolerates a page with no meta', () => {
         expect(() =>
-            getAppData({ app: {}, pagesData: [{ content: '<p>x</p>' }] })
+            getAppData({ app: {}, pagesData: [{ content: '<p>x</p>' }] }),
         ).not.toThrow()
     })
 
@@ -383,7 +383,7 @@ describe('malformed input', () => {
             pagesData: [
                 stackPage(
                     { title: 'Missing', stack_layout: 'views/nope.pug' },
-                    '<p>fallback</p>'
+                    '<p>fallback</p>',
                 ),
             ],
         })
@@ -406,7 +406,7 @@ describe('malformed input', () => {
             pagesData: [
                 stackPage(
                     { title: 'Broken', stack_layout: 'views/broken.pug' },
-                    '<p>fallback</p>'
+                    '<p>fallback</p>',
                 ),
             ],
         })
@@ -442,7 +442,7 @@ describe('stack groups', () => {
             pagesData: [
                 stackPage(
                     { title: 'A', stack_group: 'features', custom: 1 },
-                    '<p>A body</p>'
+                    '<p>A body</p>',
                 ),
             ],
         })
@@ -543,7 +543,7 @@ describe('stack groups', () => {
         })
 
         expect(result.stackGroups.g[0].content).toContain(
-            '<h2 class="stack__title">Laid out</h2>'
+            '<h2 class="stack__title">Laid out</h2>',
         )
     })
 
@@ -558,7 +558,7 @@ describe('stack groups', () => {
         expect(result.stackGroups).toEqual({})
         expect(result.stacks.listy).toBeDefined()
         expect(warn).toHaveBeenCalledWith(
-            expect.stringContaining('non-string `stack_group`')
+            expect.stringContaining('non-string `stack_group`'),
         )
 
         warn.mockRestore()
@@ -577,7 +577,7 @@ describe('stack groups', () => {
 
         expect(titles(result.stackGroups.g)).toEqual(['Numbered', 'Wordy'])
         expect(warn).toHaveBeenCalledWith(
-            expect.stringContaining('non-numeric `stack_order`')
+            expect.stringContaining('non-numeric `stack_order`'),
         )
 
         warn.mockRestore()
