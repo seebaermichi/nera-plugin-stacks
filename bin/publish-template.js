@@ -1,19 +1,15 @@
 #!/usr/bin/env node
 
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { publishTemplates } from '@nera-static/plugin-utils'
+import { publishAllTemplates } from '@nera-static/plugin-utils'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const pluginName = 'plugin-stacks'
-const sourceDir = path.resolve(__dirname, '../views/')
-const force = process.argv.includes('--force')
-
-const result = publishTemplates({
-    pluginName,
-    sourceDir,
-    templateFiles: 'stack-template.pug',
-    force,
+// Copies the template under views/ into the site's vendor folder: on a
+// themed site theme/views/vendor/plugin-stacks/, else views/vendor/…. An
+// existing folder is left alone unless --force is passed.
+const published = publishAllTemplates({
+    pluginName: 'plugin-stacks',
+    sourceDir: path.resolve(import.meta.dirname, '../views/'),
+    force: process.argv.includes('--force'),
 })
 
-process.exit(result ? 0 : 1)
+process.exit(published ? 0 : 1)
