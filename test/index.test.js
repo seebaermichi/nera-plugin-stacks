@@ -1,8 +1,9 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { captureConsole } from '@nera-static/test-utils'
 import { getAppData } from '../index.js'
-import { LAYOUT, stackPage, useLayouts } from './helpers.js'
+import { LAYOUT, ROOT, stackPage, useLayouts } from './helpers.js'
 
 const EMPTY = { stacks: {}, stackGroups: {}, stackGroupsByLang: {} }
 
@@ -149,5 +150,35 @@ describe('the warnings getAppData prints', () => {
         getAppData({ app: {}, pagesData: [stackPage({ title: 'One' }), stackPage({ title: 'Two', stack_group: 'g' })] })
 
         expect(warnings()).toEqual([])
+    })
+})
+
+describe('the README\'s Warnings section', () => {
+    const README = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf-8')
+    const documented = README.split('## ⚠️ Warnings')[1].match(/```text\n([\s\S]*?)```/)[1].trim().split('\n')
+
+    it('shows every warning as the build prints it', () => {
+        const root = useLayouts({ 'theme/views/stacks/broken.pug': 'div(class="open"\n' })
+        const warnings = captureConsole('warn')
+
+        getAppData({
+            app: {},
+            pagesData: [
+                stackPage({ slug: 'a', stack_layout: 'theme/views/stacks/box.pug' }),
+                stackPage({ slug: 'b', stack_layout: 'theme/views/stacks/broken.pug' }),
+                stackPage({ title: new Date('2024-05-01') }),
+                stackPage({ title: 'Pricing', stack_group: ['plans'] }),
+                stackPage({ title: 'Pricing', stack_group: 'plans', stack_order: 'first' }),
+                stackPage({ title: 'Intro' }),
+                stackPage({ slug: 'intro' }),
+            ],
+        })
+
+        const printed = warnings().map((line) => line
+            .replaceAll(root, '/path/to/site')
+            .replace('broken.pug', 'box.pug')
+            .replace(/(failed to render stack layout \S+: )[\s\S]*/, '$1…'))
+
+        expect(printed).toEqual(documented)
     })
 })

@@ -8,7 +8,7 @@ import { renderStack } from './render.js'
 const NO_LANG = 'default'
 
 /** How a warning names a stack page: its slug, else its title, else its href. */
-const nameOf = (meta) => meta.slug || meta.title || meta.href
+const stackName = (meta) => meta.slug || meta.title || meta.href
 
 /**
  * The `app.stacks` key of one stack page.
@@ -60,7 +60,7 @@ export function stackGroup(meta, warn) {
     if (group === null || group === undefined || group === '') return undefined
     if (typeof group === 'string') return group
 
-    warn(`ignoring a non-string \`stack_group\` on stack "${nameOf(meta)}" — use a plain string.`)
+    warn(`ignoring a non-string \`stack_group\` on stack "${stackName(meta)}" — use a plain string.`)
     return undefined
 }
 
@@ -77,7 +77,7 @@ export function stackOrder(meta, warn) {
     if (order === null || order === undefined) return undefined
     if (typeof order === 'number' && Number.isFinite(order)) return order
 
-    warn(`ignoring a non-numeric \`stack_order\` on stack "${nameOf(meta)}".`)
+    warn(`ignoring a non-numeric \`stack_order\` on stack "${stackName(meta)}".`)
     return undefined
 }
 

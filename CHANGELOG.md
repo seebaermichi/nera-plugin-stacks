@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-02
+
+For a site on Node.js 22.12 or later, no action is needed on upgrade: `app.stacks`, `app.stackGroups` and `app.stackGroupsByLang` hold the same entries as in 2.4.1, a stack rendered through its `stack_layout` has byte for byte the same `content`, and the frontmatter keys, the shipped template and the `nera-stacks` command are unchanged. Two cases need a look, both under Changed:
+
+-   a script that matches the old warning prefix `[Stacks Plugin]` in the build log,
+-   a grouped stack, or a site, whose `lang` has blanks around it or is no text (`lang: " de "`, `lang: 5`): its key in `app.stackGroupsByLang` changes.
+
+### Changed
+
+-   Warnings go through the shared Nera logger and name the plugin as every Nera plugin does. The text after the prefix starts in lower case and is otherwise the same:
+
+    ```text
+    before  [Stacks Plugin] Stack layout not found: /path/to/site/views/box.pug
+    after   ⚠️ plugin-stacks: stack layout not found: /path/to/site/views/box.pug
+    ```
+
+    A script that matches the old prefix or the capital letter in the build log needs the new form.
+-   The language a grouped stack is filed under in `app.stackGroupsByLang` is read the way every Nera plugin reads a language: trimmed, and a `lang` that is blank or no text counts as missing. `lang: " de "` is filed under `de` (was the key with the blanks), and a page with `lang: "  "` or `lang: 5` under the site's language (was a key of blanks, or `5`). The same holds for the site's `lang` in `config/app.yaml`. A stack with a plain `lang`, or none, is filed as before, `default` included.
+-   Requires Node.js 22.12.0 or later (`engines` was `>=20.0.0`). This documents the real floor: `@nera-static/core`, which the plugin runs in, requires it since 4.17.0. `@nera-static/plugin-utils` is `^1.10.0` (was `^1.2.0`).
+-   The package entry exports only the hook `getAppData`, as before; the logic lives in `src/`, which the package now ships.
+-   `npx nera-stacks` publishes every template under the package's `views/` instead of one named file. That is the same one file, `stack-template.pug`.
+-   README follows the outline every Nera plugin README uses: installation with `nera add stacks`, a table of the frontmatter keys under Configuration, a Warnings section; the Author and Links sections are gone.
+-   `package.json`: the generic keyword `plugin` is gone.
+-   This file: the entries of 2.0.0 to 2.2.0 use the Keep a Changelog groups only; their wording is kept.
+-   Internal: the tests use `@nera-static/test-utils` and build a site through `@nera-static/core`, and `npm run lint` runs `nera-stan`. `npm test` now runs the suite once; `npm run test:watch` watches.
+
+### Fixed
+
+-   A `stack_group`, or a grouped stack's `lang`, that is the name of something every JavaScript object inherits (`constructor`, `toString`) no longer stops the build with `grouped[group].push is not a function` (or the same for the language). It is a group or a language like any other.
+-   A stack with `slug: __proto__` is in `app.stacks` under that key. It was silently left out.
+
 ## [2.4.1] - 2026-11-17
 
 ### Changed
@@ -139,6 +170,13 @@ If your build already succeeded, none of these applied to it.
 
 ## [2.2.0] - 2026-07-20
 
+Backward-compatible with v2.1.0.
+
+The slug convention was reviewed and **deliberately left alone**. Hyphenating it
+to match `nera-plugin-tags` would have moved every auto-generated stack from
+`app.stacks.my_stack` to `app.stacks.my-stack`, silently breaking any layout
+referencing one. It is now pinned by a regression test and documented.
+
 ### Fixed
 
 -   **`pug` is now declared as a runtime dependency.** It sat in
@@ -172,15 +210,6 @@ If your build already succeeded, none of these applied to it.
     install devDependencies, and this plugin's own runtime deps work there
 -   `CHANGELOG.md` is now included in the published package
 
-### Migration Guide
-
-Backward-compatible with v2.1.0.
-
-The slug convention was reviewed and **deliberately left alone**. Hyphenating it
-to match `nera-plugin-tags` would have moved every auto-generated stack from
-`app.stacks.my_stack` to `app.stacks.my-stack`, silently breaking any layout
-referencing one. It is now pinned by a regression test and documented.
-
 ## [2.1.0] - 2025-07-19
 
 ### Added
@@ -203,9 +232,6 @@ referencing one. It is now pinned by a regression test and documented.
     -   `.stack__title` (stack title element)
     -   `.stack__description` (stack description element)
     -   `.stack__content` (stack content area)
-
-### Technical Details
-
 -   Uses `getAppData()` function to provide global app-level stack data
 -   Stacks are available in `app.stacks` for global template access
 -   Full compatibility with Nera v4.1.0 plugin system
@@ -226,17 +252,11 @@ referencing one. It is now pinned by a regression test and documented.
 -   Template publishing system
 -   Pretty HTML formatting for rendered output
 -   Comprehensive test coverage
-
-### Features
-
 -   Create reusable content components
 -   Template-based stack rendering
 -   Custom layout support
 -   Slug-based stack identification
 -   Integration with @nera-static/plugin-utils
-
-### Dependencies
-
 -   Node.js >=18 support
 -   ES modules architecture
 -   Modern development tooling (Vitest, ESLint, Husky)

@@ -1,6 +1,6 @@
 {
     "name": "@nera-static/plugin-stacks",
-    "version": "2.4.1",
+    "version": "2.5.0",
     "description": "A plugin for Nera static site generator to create reusable content stacks with template-based rendering. Perfect for content components, widgets, and modular design systems.",
     "main": "index.js",
     "type": "module",
@@ -69,9 +69,7 @@
     },
     "nera-stan": {
         "skip": {
-            "structure/plugin-tree": "the plugin has no config file (stacks are set up in frontmatter only), so there is no config/stacks.yaml to ship; test/entry.test.js and test/publish-template.test.js pin what else the rule checks",
-            "structure/changelog-format": "temporary while the stage-3 migration runs: step 3 rewrites the README to the outline and the CHANGELOG groups and removes this entry",
-            "structure/readme-outline": "temporary while the stage-3 migration runs: step 3 rewrites the README to the outline and the CHANGELOG groups and removes this entry"
+            "structure/plugin-tree": "the plugin has no config file (stacks are set up in frontmatter only), so there is no config/stacks.yaml to ship; test/entry.test.js and test/publish-template.test.js pin what else the rule checks"
         }
     }
 }
