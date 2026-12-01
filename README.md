@@ -241,6 +241,18 @@ Rendering a stack through the shipped template produces:
 
 Without a `stack_layout`, `content` is the page's rendered Markdown and carries no `.stack` markup at all.
 
+### Plugin order
+
+A stack is a copy taken at the moment this plugin runs. Plugins run in alphabetical order by default, so the stack has what the plugins before `plugin-stacks` did to its page, and lacks the work of every plugin whose name sorts after it. When a stack should carry such a plugin's work too, let this one run last, with its package name minus the `@nera-static/` scope in `config/plugin-order.yaml`:
+
+```yaml
+plugin-order:
+    - end:
+          - plugin-stacks
+```
+
+A name the build does not know, `stacks` for instance, is skipped without a warning, and the order stays alphabetical. Where `end:` already has entries, their sequence is the run order: put `plugin-stacks` after the plugins whose work the stacks need.
+
 ## ⚠️ Warnings
 
 Each problem prints one line and the build goes on:
@@ -261,7 +273,7 @@ The first two keep the stack, with its own content instead of the layout's; the 
 -   **Nera**: v4.1.0 or later (the engine is `@nera-static/core` since 4.9; before that it was the cloned generator). The plugin reads page frontmatter only and needs no particular 4.x release. The `theme/` folder layout of the examples, what `nera new` scaffolds, needs v4.6.0 or later.
 -   **Node.js**: 22.12.0 or later, whichever Nera version runs the plugin. `@nera-static/core` declares the same floor since 4.17.0. On Node 22 before 22.22.2, `npm install` prints `npm warn EBADENGINE` for `nopt` and `abbrev`, which `js-beautify` 2 brings for its command-line tool; the plugin never uses them.
 -   **`@nera-static/plugin-utils`**: `^1.10.0`, which brings the shared logger and language helpers.
--   **Plugin API**: `getAppData()` writes `app.stacks`, `app.stackGroups` and `app.stackGroupsByLang`. A stack holds its page's content and frontmatter as they are when the plugin runs: what a plugin earlier in the order did to the page is in the stack, what a later one does is not. Plugins run alphabetically unless `config/plugin-order.yaml` says otherwise; list `stacks` under `end:` there when a stack should carry a later plugin's work.
+-   **Plugin API**: `getAppData()` writes `app.stacks`, `app.stackGroups` and `app.stackGroupsByLang`. A stack holds its page's content and frontmatter as they are when the plugin runs: what a plugin earlier in the order did to the page is in the stack, what a later one does is not. See [Plugin order](#plugin-order).
 -   **Stack groups**: since 2.4.0.
 
 ## 🧪 Development

@@ -1,6 +1,8 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { $, buildSite, listFiles, makeSite, readPublic } from '@nera-static/test-utils'
+import { pluginShortName } from '@nera-static/plugin-utils/packages'
+import { $, buildSite, listFiles, makeSite, parseYaml, readPublic } from '@nera-static/test-utils'
 import { ROOT, TEMPLATE } from './helpers.js'
 
 // End to end through core's real pipeline: a throwaway site loads this
@@ -139,4 +141,58 @@ describe('a site whose stack names a layout that does not exist', () => {
         expect(warnings).toEqual([`⚠️ plugin-stacks: stack layout not found: ${path.join(root, 'views/missing.pug')}`])
         expect(JSON.parse($(readPublic(root, 'index.html'))('#newsletter').text())).toBe('<p>Sign up.</p>\n')
     })
+})
+
+// The README's Plugin order section: the YAML block is built as it stands,
+// under the name core gives the installed package, so a wrong name in the
+// README (as `stacks` was) fails here.
+describe('the README\'s Plugin order section', () => {
+    const README = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf-8')
+    const ORDER = README.split('### Plugin order')[1].match(/```yaml\n([\s\S]*?)```/)[1]
+    const NAME = pluginShortName(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8')).name)
+
+    // Two site plugins that mark every page's content: one sorts before
+    // this plugin, one after it.
+    const marker = (mark) => [
+        'export function getMetaData({ pagesData }) {',
+        `    return pagesData.map((page) => ({ ...page, content: page.content + '<i>${mark}</i>' }))`,
+        '}',
+        '',
+    ].join('\n')
+
+    const build = async (order) => {
+        const root = makeSite({
+            // The folder name is the name core orders a site's own plugin
+            // by, as the short name is for the installed package.
+            plugins: { [NAME]: ENTRY },
+            files: {
+                'views/layout.pug': 'doctype html\nhtml\n  body\n    #box!= app.stacks.box.content\n',
+                'pages/index.md': markdown(['title: Home', 'layout: layout.pug'], 'Welcome.'),
+                'pages/stacks/box.md': markdown(['type: stack', 'title: Box'], 'Body.'),
+                'plugins/aa-early/index.js': marker('early'),
+                'plugins/zz-late/index.js': marker('late'),
+                ...(order ? { 'config/plugin-order.yaml': order } : {}),
+            },
+        })
+        const { warnings } = await buildSite(root)
+
+        return { warnings, marks: $(readPublic(root, 'index.html'))('#box i').toArray().map((i) => $(i).text()) }
+    }
+
+    it('names the plugin as core does', () => {
+        expect(NAME).toBe('plugin-stacks')
+        expect(parseYaml(ORDER)).toEqual({ 'plugin-order': [{ end: [NAME] }] })
+    })
+
+    it('without an order file, a stack has the earlier plugin\'s work and lacks the later one\'s', async () => {
+        expect(await build()).toEqual({ warnings: [], marks: ['early'] })
+    }, 60_000)
+
+    it('with the README\'s block, a stack carries the later plugin\'s work too', async () => {
+        expect(await build(ORDER)).toEqual({ warnings: [], marks: ['early', 'late'] })
+    }, 60_000)
+
+    it('with a name the build does not know, the order stays alphabetical and nothing warns', async () => {
+        expect(await build(ORDER.replace(NAME, 'stacks'))).toEqual({ warnings: [], marks: ['early'] })
+    }, 60_000)
 })

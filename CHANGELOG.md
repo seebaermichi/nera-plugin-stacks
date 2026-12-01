@@ -26,7 +26,7 @@ For a site on Node.js 22.12 or later, no action is needed on upgrade: `app.stack
 -   Requires Node.js 22.12.0 or later (`engines` was `>=20.0.0`). This documents the real floor: `@nera-static/core`, which the plugin runs in, requires it since 4.17.0. `@nera-static/plugin-utils` is `^1.10.0` (was `^1.2.0`).
 -   The package entry exports only the hook `getAppData`, as before; the logic lives in `src/`, which the package now ships.
 -   `npx nera-stacks` publishes every template under the package's `views/` instead of one named file. That is the same one file, `stack-template.pug`.
--   README follows the outline every Nera plugin README uses: installation with `nera add stacks`, a table of the frontmatter keys under Configuration, a Warnings section; the Author and Links sections are gone.
+-   README follows the outline every Nera plugin README uses: installation with `nera add stacks`, a table of the frontmatter keys under Configuration, a Plugin order section, a Warnings section; the Author and Links sections are gone.
 -   `package.json`: the generic keyword `plugin` is gone.
 -   This file: the entries of 2.0.0 to 2.2.0 use the Keep a Changelog groups only; their wording is kept.
 -   Internal: the tests use `@nera-static/test-utils` and build a site through `@nera-static/core`, and `npm run lint` runs `nera-stan`. `npm test` now runs the suite once; `npm run test:watch` watches.
