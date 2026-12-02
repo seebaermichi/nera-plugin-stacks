@@ -20,8 +20,8 @@ describe('publish-template command', () => {
         expect(listFiles(VIEWS)).toEqual(TEMPLATES)
     })
 
-    it('is the package bin nera-stacks and the npm script', () => {
-        expect(pkg.bin).toEqual({ 'nera-stacks': 'bin/publish-template.js' })
+    // nera-stan's structure/plugin-tree checks the bin itself.
+    it('is the npm script', () => {
         expect(pkg.scripts['publish-template']).toBe('node ./bin/publish-template.js')
     })
 
